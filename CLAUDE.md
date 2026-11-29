@@ -5,8 +5,9 @@ before planning. Global workflow rules in `%USERPROFILE%/.claude/CLAUDE.md` stil
 
 ## Dự án
 
-Goxvi — bộ gõ tiếng Việt (Telex + VNI) cho Windows 11, dựng trên Text Services
-Framework (TSF). Engine thuần C++20 tách khỏi lớp COM/TSF để unit-test không cần Windows.
+Goxvi — bộ gõ tiếng Việt (Telex + VNI) cho Windows 10/11 (Text Services Framework — TSF)
+và macOS 13+ (InputMethodKit, `mac/`). Engine thuần C++20 dùng chung, tách khỏi lớp COM/TSF
+và IMK để unit-test không cần Windows. Mỗi Release có cả `.exe` lẫn `.dmg`.
 Composition ẩn (không gạch chân, UX kiểu UniKey). Cấu hình qua `%APPDATA%\Goxvi\config.json`
 + app cấu hình thuần C++/Win32 (`Goxvi.exe`, ~0.4 MB, KHÔNG .NET).
 
@@ -20,6 +21,7 @@ Composition ẩn (không gạch chân, UX kiểu UniKey). Cấu hình qua `%APPD
 | `settings/` | `goxvi-settings` — app cấu hình thuần Win32 (comctl32 tab UI), link `goxvi-core` để tái dùng serializer JSON, build ra `Goxvi.exe`. KHÔNG .NET/WinUI. |
 | `installer/` | `goxvi.iss` (Inno Setup 6) → `dist/goxvi-setup-<ver>.exe`. |
 | `scripts/` | build / register-tip / build-installer (PowerShell, pure ASCII). |
+| `.github/workflows/` | `release.yml` — CI build `.exe` + `.dmg` khi push tag `v*`. |
 | `third_party/` | Vendored headers (nlohmann/json). |
 | `mac/` | `goxvi-mac` → `Goxvi.app` — macOS InputMethodKit shim (Objective-C++, ARC) + Settings AppKit cùng process; logic phím C++ thuần ở lib `goxvi-mac-logic` (test trong `goxvi-core-tests`). Scripts `mac/scripts/*.sh`, PDR `mac/docs/`. |
 

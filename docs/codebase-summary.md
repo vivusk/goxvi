@@ -1,8 +1,10 @@
 # Goxvi — Codebase Summary
 
-Cập nhật: 2026-11-15. Trạng thái: Windows — 6 phases xong + VNI + gõ tắt (shortcut expansion),
-161/161 unit tests; TIP registered (Debug), user gõ hàng ngày. macOS — `Goxvi.app` (IMK) giai đoạn đầu đã code, chèn chữ
-trực tiếp mặc định (marked text fallback theo app), ctest 311/311 trên Mac; kiểm tương thích app chờ kiểm tay.
+Cập nhật: 2026-11-29. Trạng thái: Windows — 6 phases xong + VNI + gõ tắt (shortcut expansion),
+user gõ hàng ngày. macOS — `Goxvi.app` (IMK) phát hành từ 0.0.12 (DMG universal, ký Developer ID +
+notarize), chèn chữ trực tiếp mặc định (marked text fallback theo app); kiểm tương thích app còn
+chờ kiểm tay ở một số app. Release: push tag `v*` → GitHub Actions build + test cả hai nền tảng,
+gắn `.exe` + `.dmg` vào Release (0.0.14 là bản đầu qua CI).
 
 ## Targets
 
@@ -13,7 +15,7 @@ trực tiếp mặc định (marked text fallback theo app), ctest 311/311 trên
 | `goxvi-core-tests` | exe | GoogleTest v1.14.0 (FetchContent) — 197 tests (+1 DISABLED blocklist generator). |
 | `goxvi-settings` | Win32 exe (`Goxvi.exe`) | Native ~0.4 MB (/MT tĩnh, KHÔNG .NET), link `goxvi-core` dùng lại serializer; chỉnh `%APPDATA%\Goxvi\config.json`. |
 | `goxvi-mac-logic` | static lib C++20 (macOS) | Logic phím thuần của shim Mac (không Cocoa): composition session, diff chèn trực tiếp (`text-edit`, `direct-insert-tracker`), chọn chế độ chèn (`insert-mode-policy`), key classifier, toggle-hotkey detector, validate gõ tắt. Link vào bundle + `goxvi-core-tests`. |
-| `goxvi-mac` | `Goxvi.app` (macOS bundle) | IMK input method Objective-C++ (ARC) + Settings AppKit cùng process; cài vào `~/Library/Input Methods/`, ký ad-hoc. |
+| `goxvi-mac` | `Goxvi.app` (macOS bundle) | IMK input method Objective-C++ (ARC) + Settings AppKit cùng process; cài vào `~/Library/Input Methods/`. Dev: ký ad-hoc (`install.sh`); phát hành: universal, Developer ID + notarize (`release-dmg.sh`), mở từ DMG tự cài. |
 
 ## Hành vi gõ (đã chốt với user)
 
@@ -136,6 +138,8 @@ Kiến trúc + luồng phím: [system-architecture.md](system-architecture.md) m
   vào `goxvi-core-tests` qua `tests/CMakeLists.txt` khi `APPLE`. Core thêm `tests/config-toggle-hotkey-tests.cpp` (6).
 - `scripts/install.sh [release]` — build, `killall Goxvi`, copy vào `~/Library/Input Methods/`,
   `codesign --force --deep --sign -`, `--install`, in `--status` (chỉ thông tin). `scripts/uninstall.sh`.
+- `scripts/release-dmg.sh` — build universal (arm64 + x86_64), ký Developer ID + hardened runtime,
+  notarize + staple app và DMG → `dist/goxvi-<ver>-macos.dmg` (+ `.sha256` local). `SKIP_NOTARIZE=1` = chỉ ký.
 - `docs/project-overview-pdr.md` — quyết định D1–D10 + tồn đọng tương thích (app fallback marked, hạn chế).
 
 ## Build & scripts
@@ -153,6 +157,11 @@ Kiến trúc + luồng phím: [system-architecture.md](system-architecture.md) m
 - macOS: `cmake --preset mac-debug|mac-release` → `cmake --build --preset ...` → `ctest --preset ...`;
   `mac/scripts/install.sh [release]` cài + đăng ký; sau mỗi build cần `killall Goxvi` (script tự làm)
   để macOS nạp binary mới.
+- Release CI: `.github/workflows/release.yml` — tag `v*` (hoặc chạy tay = chỉ build). Job `windows`
+  (`windows-2022`: `build.ps1 -Config Release -Arch All -Test` + `build-installer.ps1 -SkipBuild`),
+  job `mac` (`macos-latest`: `ctest --preset mac-release` + keychain tạm nạp cert/notary từ 5 secrets
+  → `release-dmg.sh`), job `release` gắn `.exe` + `.dmg` vào Release của tag (Release có sẵn →
+  `--clobber` asset, giữ notes).
 
 ## Test status
 

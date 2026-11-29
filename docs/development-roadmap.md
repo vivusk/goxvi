@@ -1,6 +1,6 @@
 # Goxvi — Development Roadmap
 
-Cập nhật: 2026-11-15 (thêm macOS; chèn chữ trực tiếp)
+Cập nhật: 2026-11-29 (macOS phát hành từ 0.0.12; CI release `.exe` + `.dmg` từ 0.0.14)
 
 ## Đã xong (plan `plans/260708-2047-goxvi-telex-ime-implementation/`)
 
@@ -45,9 +45,16 @@ Kế tiếp (macOS):
    bundle ID vào `mac/src/insert-mode-policy.cpp`; ghi số lần Enter S4 (gõ tắt + Enter) vào PDR.
 2. Điền bảng tương thích; lỗi chung của shim sửa + test, lỗi riêng app ghi vào
    [mac/docs/project-overview-pdr.md](../mac/docs/project-overview-pdr.md) "Tồn đọng tương thích".
-3. Verify thay đổi root CMake + core trên Windows (`.\scripts\build.ps1 -Config Debug -Test`) trước release chung.
-4. Chốt cách đồng bộ `dev` giữa máy Win và máy Mac trước khi snapshot sang `main`.
-5. Sau: `.dmg` + Developer ID + notarize, cài `/Library/Input Methods/` (D10 — plan riêng).
+3. ✅ Verify root CMake + core trên Windows — CI release build + test x64/x86 mỗi lần tag.
+4. ✅ Đồng bộ `dev` giữa máy Win và Mac: `dev` push lên remote, PR vào `dev`.
+5. ✅ `.dmg` universal + Developer ID + notarize (D10) — phát hành từ 0.0.12, tự cài vào
+   `~/Library/Input Methods/` khi mở từ DMG.
+
+## Phát hành
+
+- ✅ Installer Windows Inno Setup (`goxvi-setup-<ver>.exe`) + DMG macOS chung 1 GitHub Release.
+- ✅ CI (`.github/workflows/release.yml`, 2026-11-29): push tag `v*` → build + test + gắn `.exe` + `.dmg`.
+- Chưa: ký code Authenticode cho `.exe` (cần chứng chỉ).
 
 ## Đang mở / kế tiếp (ưu tiên gợi ý)
 
@@ -58,7 +65,7 @@ Kế tiếp (macOS):
    settings (đã thiết kế miệng với user, chưa làm — user bảo khoan).
 3. x86 build nếu gặp app 32-bit thật (unresolved từ plan).
 4. Hotkey toggle Việt/Anh riêng (ngoài Win+Space) — YAGNI đến khi cần.
-5. Ship: installer MSI + code signing — ngoài scope hiện tại.
+5. Ký code `.exe` (Authenticode) — installer Inno Setup + CI đã có, chưa có chứng chỉ.
 6. Tương lai xa: kiểu gõ VNI, bảng gõ tắt (nền settings UI sẵn).
 
 ## Nợ kỹ thuật / known limitations
