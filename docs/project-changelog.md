@@ -1,6 +1,16 @@
 # Goxvi — Changelog
 
-## 2026-11-28 (macOS — chưa release)
+## 2026-11-29 (0.0.14 — release qua CI)
+
+Không đổi tính năng. Bản đầu có cả `.exe` (Windows) và `.dmg` (macOS) build tự động.
+
+### Added
+- GitHub Actions `.github/workflows/release.yml`: push tag `v*` → build + test Windows (x64 + x86)
+  và macOS (universal, ký Developer ID + notarize) → gắn `goxvi-setup-<ver>.exe` +
+  `goxvi-<ver>-macos.dmg` vào Release của tag (Release có sẵn giữ notes, chỉ ghi đè asset).
+  Chạy tay = chỉ build (Artifacts). Release không gắn `.sha256`.
+
+## 2026-11-28 (macOS — 0.0.13)
 
 ### Fixed
 - Telegram: paste ảnh, gửi, gõ chữ → mất chữ đầu ("Hello" → "ello") (TB-007). Phím đầu sau
@@ -11,16 +21,16 @@
 - Log chẩn đoán chỉ có ở bản Debug (`mac/src/debug-log.h`, subsystem `vn.goxvi.debug`): chỉ số
   liệu (range, chế độ, loại phím), không bao giờ ghi nội dung gõ; Release compile-out.
 
-## 2026-11-24 (macOS — chưa release)
+## 2026-11-24 (macOS — 0.0.12)
 
 ### Fixed
 - Chrome thanh địa chỉ: có gợi ý autocomplete bôi đen thì `dd` ra "dd" thay vì "đ" (TB-004).
 - Numbers: gõ trên ô đang chọn mất chữ đầu (TB-005).
 - Chi tiết nguyên nhân / cách sửa: [typing-bugs.md](typing-bugs.md).
 
-## 2026-11-15 (macOS — chèn chữ trực tiếp, chưa release)
+## 2026-11-15 (macOS — chèn chữ trực tiếp, 0.0.12)
 
-Nhánh `dev`, chưa snapshot sang `main`. Plan `plans/261115-1819-macos-direct-insert-text/` (local-only).
+Phát hành trong 0.0.12. Plan `plans/261115-1819-macos-direct-insert-text/` (local-only).
 Chỉ đụng `mac/` + `tests/CMakeLists.txt`; không sửa core / Windows.
 
 ### Fixed
@@ -50,7 +60,7 @@ Chỉ đụng `mac/` + `tests/CMakeLists.txt`; không sửa core / Windows.
   trực tiếp mặc định — chưa kiểm tay; lỗi → thêm bundle vào danh sách fallback.
 - Undo (⌘Z) theo từng lần chèn, không theo cả từ.
 
-## 2026-11-15 (macOS — Goxvi.app InputMethodKit, chưa release)
+## 2026-11-15 (macOS — Goxvi.app InputMethodKit, 0.0.12)
 
 Nhánh `dev` local, chưa snapshot sang `main`. Plan `plans/261115-1631-goxvi-macos-imk/` (local-only).
 

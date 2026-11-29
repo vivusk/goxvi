@@ -1,9 +1,10 @@
-# Goxvi — Vietnamese IME for Windows 11 (Telex + VNI)
+# Goxvi — Vietnamese IME for Windows & macOS (Telex + VNI)
 
 **Website: [goxvi.com](https://goxvi.com/)**
 
-Bộ gõ tiếng Việt cho Windows 11, xây trên Text Services Framework (TSF). Hỗ trợ hai
-kiểu gõ, chọn trong settings app (default: Telex):
+Bộ gõ tiếng Việt cho **Windows 10/11** (Text Services Framework — TSF) và **macOS 13+**
+(InputMethodKit). Hai nền tảng dùng chung một engine C++20 (`goxvi-core`) nên gõ giống hệt nhau.
+Hỗ trợ hai kiểu gõ, chọn trong settings app (default: Telex):
 - **Simple Telex**: `aa ee oo dd aw ow uw uow` + dấu `s f r x j`, `z` xóa dấu — KHÔNG có
   `w` đứng một mình thành ư (gõ tiếng Anh không bị biến dạng).
 - **VNI**: `a6/e6/o6` (â/ê/ô), `o7/u7` (+`uo7`→ươ), `a8` (ă), `d9` (đ), số `1-5` = dấu thanh.
@@ -16,16 +17,31 @@ prefix). **Gõ tắt** (macro kiểu UniKey): gõ trigger toàn chữ thường 
 tự thay bằng chuỗi mở rộng có dấu (vd `trước`); quản lý danh sách trong settings app,
 bật/tắt riêng. Chi tiết kiến trúc: [docs/system-architecture.md](docs/system-architecture.md).
 Composition ẩn (không gạch chân, UX như UniKey), engine thuần tách riêng để unit-test
-không cần TSF, cấu hình qua JSON + settings app Win32 native (link `goxvi-core`).
+không cần TSF/IMK, cấu hình qua JSON + settings app native mỗi nền tảng (Win32 / AppKit,
+cùng link `goxvi-core`).
 
 ## Cài đặt (người dùng)
 
-Tải `goxvi-setup-<version>.exe` ở trang **Releases** và chạy (cần quyền admin — installer
-đăng ký bộ gõ machine-wide, cả x64 lẫn x86 cho app 32-bit như Zalo). Cài xong chuyển bàn
-phím sang **Goxvi** bằng `Win + Space`. Gỡ qua Settings → Apps như app thường.
+Tải ở trang [**Releases**](https://github.com/vivusk/goxvi/releases) (mỗi bản có cả hai file):
 
-Tự build installer từ source: `.\scripts\build-installer.ps1` (cần Inno Setup 6) →
-`dist\goxvi-setup-<version>.exe`.
+- **Windows** — `goxvi-setup-<version>.exe`: chạy (cần quyền admin — installer đăng ký bộ gõ
+  machine-wide, cả x64 lẫn x86 cho app 32-bit như Zalo). Cài xong chuyển bàn phím sang
+  **Goxvi** bằng `Win + Space`. Gỡ qua Settings → Apps như app thường.
+- **macOS 13+** — `goxvi-<version>-macos.dmg` (universal Apple Silicon + Intel, ký Developer ID,
+  đã notarize): mở DMG rồi mở `Goxvi.app` → app tự cài vào `~/Library/Input Methods/`. Lần đầu:
+  Cài đặt → Bàn phím → Nguồn nhập → Sửa → **+** → Tiếng Việt → Goxvi (chưa thấy thì log out/in).
+  Đảo Việt/Anh bằng **⌃⇧**. Chi tiết: [macOS](#macos).
+
+Tự build installer từ source: Windows `.\scripts\build-installer.ps1` (cần Inno Setup 6) →
+`dist\goxvi-setup-<version>.exe`; macOS `mac/scripts/release-dmg.sh` → `dist/goxvi-<version>-macos.dmg`.
+
+## Phát hành (release)
+
+Push tag `vX.Y.Z` → GitHub Actions ([.github/workflows/release.yml](.github/workflows/release.yml))
+build + test cả hai nền tảng, ra `.exe` (Windows) và `.dmg` ký + notarize (macOS), rồi gắn vào
+GitHub Release của tag. Chạy tay (Actions → release → Run workflow) chỉ build, tải ở mục
+Artifacts. Job macOS cần 5 secrets (chứng chỉ Developer ID + Apple ID notarize) — liệt kê ở đầu
+file workflow. Quy trình nhánh `dev` → snapshot `main` + tag: xem [CLAUDE.md](CLAUDE.md).
 
 ## Cấu trúc
 
@@ -39,9 +55,10 @@ Tự build installer từ source: `.\scripts\build-installer.ps1` (cần Inno Se
 | `docs/` | Kiến trúc, chuẩn code, changelog |
 | `third_party/` | Vendored headers (nlohmann/json) |
 | `scripts/` | build / register-tip / build-installer (PowerShell) |
-| `mac/` | `Goxvi.app` — bản macOS (InputMethodKit, Objective-C++), dùng lại `goxvi-core`; xem [macOS](#macos-bản-thử-nghiệm) |
+| `.github/workflows/` | `release.yml` — CI build `.exe` + `.dmg` khi push tag `v*` |
+| `mac/` | `Goxvi.app` — bản macOS (InputMethodKit, Objective-C++), dùng lại `goxvi-core`; xem [macOS](#macos) |
 
-## Build (C++)
+## Build Windows (C++)
 
 Yêu cầu: VS 2022 (MSVC v143), CMake ≥ 3.26, Windows 11 SDK.
 
@@ -60,7 +77,7 @@ Settings app (`Goxvi.exe`) build tự động theo từng arch cùng TIP. Test x
 
 CRT link tĩnh (`/MT`) toàn cục — DLL load vào mọi process nên không phụ thuộc VCRuntime.
 
-## Đăng ký TIP (1 lần, cần admin)
+## Đăng ký TIP Windows (dev, 1 lần, cần admin)
 
 ```powershell
 .\scripts\register-tip.ps1 -Config Debug   # regsvr32 goxvi-tsf.dll
@@ -73,7 +90,8 @@ chỉ cần đóng app đang giữ DLL (Notepad...).
 
 ## Config
 
-`%APPDATA%\Goxvi\config.json` (schema v1):
+Windows `%APPDATA%\Goxvi\config.json`, macOS `~/Library/Application Support/Goxvi/config.json`
+— cùng schema v1 (macOS thêm field `toggleHotkey`):
 
 ```json
 {
@@ -92,14 +110,14 @@ gõ ngược thành `gn`/`hn`/`hc` (`cuxgn` → `cũng`, `nhahn` → `nhanh`, `s
 từ và chỉ với từ không hợp lệ, không đụng gõ tay/tiếng Anh (có blocklist tiếng Anh).
 
 `shortcuts`: mảng `{trigger, expansion}` (trigger toàn chữ thường a-z, expansion tự do
-có dấu). `shortcutsEnabled` bật/tắt gõ tắt độc lập. Bật/tắt cả bộ gõ là việc của
-Windows — chuyển bàn phím bằng `Win + Space`.
+có dấu). `shortcutsEnabled` bật/tắt gõ tắt độc lập. Bật/tắt cả bộ gõ: Windows chuyển bàn
+phím bằng `Win + Space`; macOS đảo Việt/Anh bằng ⌃⇧ (`toggleHotkey`).
 
-DLL tự reload lazy theo mtime (throttle 2s, check lúc bắt đầu từ mới). File hỏng/thiếu →
+Windows: DLL tự reload lazy theo mtime (throttle 2s, check lúc bắt đầu từ mới). File hỏng/thiếu →
 dùng defaults. Settings app ghi atomic (temp + rename) và grant ACL đọc cho
 `ALL APPLICATION PACKAGES` để TIP trong app UWP đọc được config.
 
-## Settings app (phase 6)
+## Settings app Windows
 
 App thuần Win32 (`goxvi-settings` → `Goxvi.exe`), link `goxvi-core` để dùng lại
 `parseConfigJson`/`serializeConfigJson` (schema JSON single-source, không khai lại DTO).
@@ -131,21 +149,22 @@ cmake --preset x86; cmake --build --preset x86-release
 `HKLM\...\CLSID`, không có Wow6432Node). Chú ý: **chưa test trên OS 32-bit thật** — mới xác
 minh binary x86 chạy qua WoW64 trên máy 64-bit (cùng tập lệnh nên tương đương native x86).
 
-## macOS (bản thử nghiệm)
+## macOS
 
 `Goxvi.app` cho macOS 13+ dựng trên InputMethodKit, dùng lại nguyên `goxvi-core` nên logic gõ
 giống bản Windows (Telex/VNI, Esc, ⌫, gõ tắt, tự sửa). Quyết định thiết kế:
 [mac/docs/project-overview-pdr.md](mac/docs/project-overview-pdr.md).
 
-**Cài cho người dùng**: tải `goxvi-<ver>-macos.dmg` (universal, ký Developer ID, đã notarize),
-mở DMG rồi mở `Goxvi.app` → app tự chép vào `~/Library/Input Methods/`, đăng ký input source rồi
+Phát hành từ 0.0.12 (cùng Release với bản Windows). **Cài cho người dùng**: tải
+`goxvi-<ver>-macos.dmg` (universal, ký Developer ID, đã notarize), mở DMG rồi mở `Goxvi.app` → app tự chép vào `~/Library/Input Methods/`, đăng ký input source rồi
 hướng dẫn bước cuối: Cài đặt → Bàn phím → Nguồn nhập → Sửa → **+** → Tiếng Việt → Goxvi
 (macOS 26 chỉ ghi nhận bộ gõ bên thứ ba do người dùng tự thêm; bật bằng code là "bật ảo",
 không chọn được trên thanh menu). Chưa thấy Goxvi trong danh sách thì log out/in.
 
 **Đóng gói release** (PDR D10, cần chứng chỉ Developer ID + notarytool profile, xem đầu script):
-`mac/scripts/release-dmg.sh` → `dist/goxvi-<ver>-macos.dmg` + `.sha256`
-(`SKIP_NOTARIZE=1` = chỉ ký).
+`mac/scripts/release-dmg.sh` → `dist/goxvi-<ver>-macos.dmg` + `.sha256` local
+(`SKIP_NOTARIZE=1` = chỉ ký). Bình thường CI tự chạy script này khi push tag (xem
+[Phát hành](#phát-hành-release)); Release chỉ gắn `.dmg`.
 
 Yêu cầu: Xcode (hoặc Command Line Tools, clang), CMake ≥ 3.26 (không cần ninja).
 

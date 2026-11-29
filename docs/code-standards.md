@@ -1,6 +1,6 @@
 # Goxvi — Code Standards
 
-Cập nhật: 2026-11-15 (thêm Objective-C++ / macOS)
+Cập nhật: 2026-11-29 (thêm CI release)
 
 ## Chung
 
@@ -70,6 +70,14 @@ Cập nhật: 2026-11-15 (thêm Objective-C++ / macOS)
 - Mã thoát ≠ 0 chỉ khi build / copy / `codesign` / `TISRegisterInputSource` lỗi; `--status` chỉ in
   thông tin (bật source có thể cần System Settings hoặc log out/in — không lấy làm mã thoát).
 - Chỉ đụng `~/Library/Input Methods/Goxvi.app`; `killall Goxvi || true` trước khi thay bundle.
+
+## CI (.github/workflows/)
+
+- `release.yml` gọi lại script có sẵn (`build.ps1`, `build-installer.ps1`, `release-dmg.sh`), không
+  nhân bản logic build trong YAML — sửa cách build thì sửa script, CI tự theo.
+- Bí mật (cert .p12, Apple ID, app-specific password) chỉ qua GitHub Secrets; keychain tạm xoá ở
+  bước `if: always()`. Không in secret ra log.
+- Context `runner.*` không dùng được ở `env` cấp job — tính path lúc chạy (`$RUNNER_TEMP`) rồi ghi `$GITHUB_ENV`.
 
 ## Build môi trường (máy dev hiện tại)
 
