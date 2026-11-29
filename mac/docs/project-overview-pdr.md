@@ -1,6 +1,6 @@
 # Goxvi for macOS — Quyết định thiết kế
 
-Trạng thái: **Đã triển khai giai đoạn đầu** (bản cá nhân, ký ad-hoc) — `Goxvi.app` gõ Telex/VNI,
+Trạng thái: **Đã phát hành** từ 0.0.12 (DMG universal, ký Developer ID + notarize; bản dev vẫn ký ad-hoc) — `Goxvi.app` gõ Telex/VNI,
 phím tắt ⌃⇧, menu input, Settings AppKit. Kiểm thử tương thích app còn chờ kiểm tay.
 Ngày: 2026-11-15 (duyệt + triển khai); 2026-11-15 D2 đổi sang chèn chữ trực tiếp (xem D2).
 
@@ -30,7 +30,7 @@ Esc khôi phục phím thô, ⌫ tự bật lại tiếng Việt, gõ tắt, t�
 | D7 | **Settings là cửa sổ AppKit do chính process bộ gõ mở**, gọi từ mục "Settings…" trong menu input của thanh menu. Menu đó còn có mục chọn nhanh Telex/VNI và bật/tắt Việt | Không thể chèn tuỳ chọn vào System Settings (Apple dùng extension point riêng `com.apple.textinputmethod-services` kèm `Preferences.prefPane`, bên thứ ba không dùng được). Gộp vào một bundle, không cần app Settings riêng |
 | D8 | Config: **cùng schema JSON với bản Win**, file tại `~/Library/Application Support/Goxvi/config.json`, đọc/ghi bằng `parseConfigJson`/`serializeConfigJson` có sẵn trong core. Thêm field cho phím tắt bật/tắt | Một schema, không khai báo DTO lại |
 | D9 | Build bằng **CMake** (giống Win), ra bundle `Goxvi.app`. Cài cá nhân: copy vào `~/Library/Input Methods/`, ký ad-hoc | Không cần tài khoản Apple Developer khi dùng cá nhân |
-| D10 | Phát hành sau này: `.dmg`, ký Developer ID + notarize, cài vào `/Library/Input Methods/` | Gatekeeper chặn bản không notarize trên máy người khác |
+| D10 | Phát hành: `.dmg` universal, ký Developer ID + notarize (`mac/scripts/release-dmg.sh`, CI chạy khi push tag từ 0.0.14). Mở `Goxvi.app` từ DMG tự cài vào `~/Library/Input Methods/` (per-user, không cần admin — thay ý định `/Library/` ban đầu) | Gatekeeper chặn bản không notarize trên máy người khác |
 
 ## Rủi ro đã biết
 

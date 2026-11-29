@@ -1,8 +1,11 @@
 # Goxvi — System Architecture
 
-Cập nhật: 2026-11-15 (thêm mục macOS; macOS chèn chữ trực tiếp)
+Cập nhật: 2026-11-29 (macOS đã phát hành từ 0.0.12; CI build `.exe` + `.dmg` khi release)
 
-## Tổng quan
+Hai nền tảng, một engine: Windows = `tsf/` + `settings/` (mục dưới), macOS = `mac/`
+(mục [macOS](#macos-inputmethodkit-shim--mac)). Cả hai link `goxvi-core`, cùng schema `config.json`.
+
+## Tổng quan (Windows)
 
 ```
 ┌──────────────────────────────── app process (Notepad, Terminal, ...) ─┐
@@ -22,7 +25,7 @@ Cập nhật: 2026-11-15 (thêm mục macOS; macOS chèn chữ trực tiếp)
 
 Không IPC, không thread phụ trong DLL. Settings app và TIP chỉ "nói chuyện" qua file.
 
-## Keystroke flow
+## Keystroke flow (Windows)
 
 1. Phím → `OnTestKeyDown`/`OnKeyDown` (eaten quyết định giống hệt nhau ở cả hai).
 2. `classifyKey` (key-event-handler): Letter / Backspace / CancelToRaw (Esc) /
