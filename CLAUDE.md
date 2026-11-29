@@ -123,6 +123,9 @@ git tag vX.Y.Z
 git switch dev
 ```
 
+- Push tag `v*` → GitHub Actions (`.github/workflows/release.yml`) tự build `.exe` (Windows)
+  + `.dmg` ký/notarize (mac, cần secrets ghi ở đầu file) rồi gắn vào Release của tag (tạo
+  Release tay trước để giữ notes; workflow chỉ upload asset `--clobber`).
 - Đừng dùng `git merge dev` / merge thường vào main (kéo hết commit dev sang → mất mục đích).
 - `git merge --squash dev` cũng cho 1 commit NHƯNG cần main & dev **chung gốc**; snapshot ở
   trên không cần, ưu tiên dùng.
