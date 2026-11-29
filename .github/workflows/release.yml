@@ -95,9 +95,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mac
-          path: |
-            dist/goxvi-*-macos.dmg
-            dist/goxvi-*-macos.dmg.sha256
+          # chỉ DMG — release-dmg.sh vẫn sinh .sha256 local, nhưng không đưa lên Release
+          path: dist/goxvi-*-macos.dmg
           if-no-files-found: error
 
   release:
