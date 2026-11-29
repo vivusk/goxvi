@@ -48,7 +48,6 @@ jobs:
   mac:
     runs-on: macos-latest
     env:
-      KEYCHAIN: ${{ runner.temp }}/goxvi-ci.keychain-db
       GOXVI_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       GOXVI_NOTARY_PROFILE: goxvi-ci
     steps:
@@ -69,6 +68,9 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
+          # context runner.* không dùng được ở env cấp job -> đặt path lúc chạy
+          KEYCHAIN="$RUNNER_TEMP/goxvi-ci.keychain-db"
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
           KC_PASS=$(uuidgen)
           echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           security create-keychain -p "$KC_PASS" "$KEYCHAIN"
@@ -88,7 +90,7 @@ jobs:
 
       - name: Clean up keychain
         if: always()
-        run: security delete-keychain "$KEYCHAIN" || true
+        run: '[ -n "${KEYCHAIN:-}" ] && security delete-keychain "$KEYCHAIN" || true'
 
       - uses: actions/upload-artifact@v4
         with:
