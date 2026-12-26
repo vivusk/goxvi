@@ -22,9 +22,14 @@ bool DirectInsertTracker::isStale(std::size_t caretLocation) const {
   return tracking() && caretLocation != expectedCaret_;
 }
 
+bool DirectInsertTracker::canReanchorFirstLetter(std::size_t caretLocation) const {
+  return passedFirstLetter_ && caretLocation == 1 && isStale(caretLocation);
+}
+
 void DirectInsertTracker::reset() {
   onScreen_.clear();
   expectedCaret_ = 0;
+  passedFirstLetter_ = false;
   desynced_ = false;
 }
 
@@ -36,6 +41,7 @@ void DirectInsertTracker::adopt(std::wstring onScreen, std::size_t caretLocation
 
 DirectStep DirectInsertTracker::onOutcome(KeyKind kind, const KeyOutcome& outcome,
                                           std::size_t caretLocation, wchar_t typed) {
+  passedFirstLetter_ = false;
   DirectStep step;
   step.eaten = outcome.eaten;
   // Idle pass-through key: nothing changed, the client is not touched.
@@ -78,6 +84,7 @@ DirectStep DirectInsertTracker::onOutcome(KeyKind kind, const KeyOutcome& outcom
   const bool passFirstLetter = !tracking() && isUnchangedFirstLetter(kind, outcome, typed);
   onScreen_ = std::move(nextOnScreen);
   if (passFirstLetter) {
+    passedFirstLetter_ = true;
     expectedCaret_ = caretLocation + 1;  // the app replaces any selection too
     step.eaten = false;
     return step;

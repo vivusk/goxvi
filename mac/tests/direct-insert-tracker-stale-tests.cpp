@@ -24,6 +24,38 @@ TEST(DirectInsertTrackerTest, StaleWhenCaretMoved) {
   EXPECT_TRUE(t.isStale(4));  // click elsewhere / field cleared
 }
 
+// TB-008: the first letter reaches an empty editor while the app still
+// reports the old editor's caret. The next key sees the real caret at 1.
+TEST(DirectInsertTrackerTest, FirstLetterCanRecoverFromStaleInitialCaret) {
+  CompositionSession session({});
+  DirectInsertTracker tracker;
+  const auto first = tracker.onOutcome(KeyKind::Letter, session.onKey(KeyKind::Letter, L'e'),
+                                       16, L'e');
+  ASSERT_FALSE(first.eaten);
+  ASSERT_TRUE(tracker.isStale(1));
+  EXPECT_FALSE(tracker.canReanchorFirstLetter(0));
+  EXPECT_FALSE(tracker.canReanchorFirstLetter(2));
+  ASSERT_TRUE(tracker.canReanchorFirstLetter(1));
+
+  // The client confirms that the letter it typed is already at offset 0.
+  tracker.adopt(session.display(), 1);
+  const auto second = tracker.onOutcome(KeyKind::Letter, session.onKey(KeyKind::Letter, L'e'),
+                                        1, L'e');
+  ASSERT_TRUE(second.edit.has_value());
+  EXPECT_EQ(second.edit->deleteCount, 1u);
+  EXPECT_EQ(second.edit->insert, L"ê");
+  EXPECT_TRUE(second.eaten);
+}
+
+TEST(DirectInsertTrackerTest, FirstLetterRecoveryExpiresOnceTypingContinues) {
+  DirectInsertTracker tracker;
+  tracker.onOutcome(KeyKind::Letter, marked(L"e"), 16, L'e');
+  ASSERT_TRUE(tracker.canReanchorFirstLetter(1));
+  tracker.onOutcome(KeyKind::Letter, marked(L"ê"), 17, L'e');
+  EXPECT_TRUE(tracker.isStale(1));
+  EXPECT_FALSE(tracker.canReanchorFirstLetter(1));
+}
+
 // Chrome omnibox: "d" -> inline suggestion selected right after the caret.
 // The word is intact, so "dd" must still become "đ" (replace d + suggestion).
 TEST(DirectInsertTrackerTest, InlineSuggestionAfterCaretKeepsWord) {

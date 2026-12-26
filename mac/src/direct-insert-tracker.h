@@ -37,6 +37,10 @@ class DirectInsertTracker {
   // selection starting there (inline autocomplete) does not make it stale.
   bool isStale(std::size_t caretLocation) const;
 
+  // TB-008: allow the shim to verify the app-typed first letter at the start
+  // of a freshly cleared editor before abandoning a mismatched caret.
+  bool canReanchorFirstLetter(std::size_t caretLocation) const;
+
   // After session.onKey(kind, ...). caretLocation = selectedRange.location
   // read before the key. kind tells a ⌫ (may pass through) from other keys.
   // typed = the character of the key (0 = unknown): a word's first letter that
@@ -47,8 +51,7 @@ class DirectInsertTracker {
   // flush / abandon / mode switch: forget the word and the desync flag.
   void reset();
 
-  // Marked -> Direct mid-word: `onScreen` is already in the document and ends
-  // at caretLocation (Numbers cell editor recovery).
+  // Adopt a verified word already in the document that ends at caretLocation.
   void adopt(std::wstring onScreen, std::size_t caretLocation);
 
   // True after onOutcome needed to delete more characters than exist before
@@ -58,6 +61,7 @@ class DirectInsertTracker {
  private:
   std::wstring onScreen_;  // UTF-16 units of the word as the app shows it (K1)
   std::size_t expectedCaret_ = 0;
+  bool passedFirstLetter_ = false;
   bool desynced_ = false;
 };
 

@@ -36,6 +36,7 @@ Mẫu mục chi tiết:
 | TB-005 | mac | Numbers (ô bảng) | Gõ trên ô đang chọn mất chữ đầu ("t" gạch chân, gõ "r" chỉ còn "r") | Đã sửa — chờ kiểm tay | 853cfce |
 | TB-006 | mac | mọi app | Gõ tắt / tự sửa ngay trước Enter có thể cần 2 lần Enter | Hạn chế đã biết | — |
 | TB-007 | mac | Telegram (+ app khác, thỉnh thoảng) | Paste ảnh, gửi, gõ "Hello" ra "ello" — mất chữ đầu | Đã sửa | (đợt 2026-11-28) |
+| TB-008 | mac | Ô chat Codex | `ee` ở đầu ô trống đôi lúc không ra `ê` | Đã sửa | (đợt 2026-12-26) |
 | TB-009 | mac | Terminal, iTerm2 | Enter ngay sau từ chỉ chốt chữ, phải Enter lần 2 mới chạy lệnh | Đã sửa | (đợt 2026-12-26) |
 
 ## Chi tiết
@@ -126,6 +127,18 @@ Mẫu mục chi tiết:
   Ô không bao giờ đọc được caret: chỉ từ đầu tiên sau khi focus mất biến đổi ở
   chữ đầu (`dd` → "dd"), các từ sau vẫn marked. Cần kiểm: Telegram, Numbers (TB-005), Chrome
   omnibox có gợi ý, gõ nhanh `vieetj`/`ddi` trong VSCode/Chrome.
+
+### TB-008 — Ô chat Codex: chữ đầu đôi lúc không có dấu
+
+- **Nền tảng / app:** mac · ô chat Codex
+- **Trạng thái:** Đã sửa (kiểm tay 2026-12-26: ô chat Codex)
+- **Tái hiện:** gõ `ee` ngay đầu ô chat trống đôi lúc không ra `ê`. Gõ Space trước,
+  hoặc gõ Space rồi xóa lùi trước khi gõ `ee`, thì ra `ê`.
+- **Nguyên nhân (log Debug 2026-12-18):** cùng một IMK client báo caret 16 ở phím
+  đầu và caret 1 ở phím kế. Goxvi dự đoán caret 17 nên bỏ chữ đầu khỏi phiên gõ.
+- **Cách sửa:** khi app vừa tự chèn chữ đầu và caret về 1, chỉ cập nhật vị trí
+  theo caret mới nếu vùng chọn rỗng và ký tự ngay trước caret khớp chữ đã gõ.
+  Test `DirectInsertTrackerTest.FirstLetterCanRecoverFromStaleInitialCaret` mô phỏng 16 → 1.
 
 ### TB-009 — Terminal: Enter sau từ chỉ chốt chữ, chưa chạy lệnh
 

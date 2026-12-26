@@ -146,6 +146,17 @@ using goxvi_mac::KeyOutcome;
   GOXVI_DLOG("  resumed handed-off letter at loc=%lu", (unsigned long)sel.location);
 }
 
+// TB-008: the app can type the first letter into a cleared editor while IMK
+// still reports the old caret. Keep the word only if the letter is present.
+- (bool)reanchorFirstLetter:(id)client selection:(const ClientSelection&)sel {
+  if (!sel.readable || sel.length != 0 || !_tracker.canReanchorFirstLetter(sel.location)) return false;
+  const std::wstring word = _session->display();
+  if (!clientTextBeforeCaretIs(client, toNSString(word), sel)) return false;
+  _tracker.adopt(word, sel.location);
+  GOXVI_DLOG("  reanchored first letter at loc=%lu", (unsigned long)sel.location);
+  return true;
+}
+
 - (bool)handleVietnameseKey:(NSEvent*)event client:(id)sender {
   const bool firstKeyOfClient = _noKeySinceActivate;
   _noKeySinceActivate = false;
@@ -162,7 +173,7 @@ using goxvi_mac::KeyOutcome;
     } else if (!sel.readable || _tracker.isStale(sel.location)) {
       // Click / caret moved / app cleared the field (K12): the word is
       // already in the document, keep it and start a new one.
-      [self forgetWord];
+      if (![self reanchorFirstLetter:sender selection:sel]) [self forgetWord];
     }
   }
   if (!_session->composing()) {
