@@ -36,6 +36,7 @@ Mẫu mục chi tiết:
 | TB-005 | mac | Numbers (ô bảng) | Gõ trên ô đang chọn mất chữ đầu ("t" gạch chân, gõ "r" chỉ còn "r") | Đã sửa — chờ kiểm tay | 853cfce |
 | TB-006 | mac | mọi app | Gõ tắt / tự sửa ngay trước Enter có thể cần 2 lần Enter | Hạn chế đã biết | — |
 | TB-007 | mac | Telegram (+ app khác, thỉnh thoảng) | Paste ảnh, gửi, gõ "Hello" ra "ello" — mất chữ đầu | Đã sửa | (đợt 2026-11-28) |
+| TB-009 | mac | Terminal, iTerm2 | Enter ngay sau từ chỉ chốt chữ, phải Enter lần 2 mới chạy lệnh | Đã sửa | (đợt 2026-12-26) |
 
 ## Chi tiết
 
@@ -125,3 +126,19 @@ Mẫu mục chi tiết:
   Ô không bao giờ đọc được caret: chỉ từ đầu tiên sau khi focus mất biến đổi ở
   chữ đầu (`dd` → "dd"), các từ sau vẫn marked. Cần kiểm: Telegram, Numbers (TB-005), Chrome
   omnibox có gợi ý, gõ nhanh `vieetj`/`ddi` trong VSCode/Chrome.
+
+### TB-009 — Terminal: Enter sau từ chỉ chốt chữ, chưa chạy lệnh
+
+- **Nền tảng / app:** mac · Terminal.app (`com.apple.Terminal`), iTerm2 (`com.googlecode.iterm2`)
+- **Trạng thái:** Đã sửa (kiểm tay 2026-12-26: Terminal.app; iTerm2 chưa kiểm)
+- **Tái hiện:** gõ `ls` rồi Enter → chỉ hết gạch chân, phải Enter lần 2 lệnh mới chạy.
+- **Nguyên nhân (đọc mã máy Terminal.app 2026-12-26):** đầu phím còn marked text thì `keyDown:`
+  chỉ gọi `interpretKeyEvents:` rồi thoát, phím không được gửi xuống shell. iTerm2: suy luận
+  giống vậy, chưa kiểm.
+- **Cách sửa:** Enter kết thúc từ trong terminal → chèn `"<từ>\r"` (Terminal ghi nguyên văn xuống
+  shell), nuốt phím gốc (`mustSendReturn`). Test `MustSendReturnTest.*`.
+- **Đã thử, không được:** chèn từ rồi chèn riêng `"\r"`. AppKit (`handleTSMEvent:`) bỏ chuỗi chèn
+  chỉ có đúng 1 ký tự điều khiển, `insertText:` của Terminal không được gọi.
+- **Ghi chú:** Shift/⌃/⌥+Enter giữ như cũ. Ô Find của Terminal cùng bundle ID nên nhận diện qua
+  `validAttributesForMarkedText` (`clientIsCocoaTextView`), cần kiểm tay. Tab, mũi tên, ⌃C ngay sau
+  từ đi cùng đường `keyDown:` đó nên nhiều khả năng cũng bị nuốt lần đầu — chưa sửa.

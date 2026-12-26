@@ -33,6 +33,10 @@ void applyTextEdit(id client, const goxvi_mac::TextEdit& edit, const ClientSelec
 // Marked mode (original D2 path): commitText via insertText, then marked text.
 void applyMarkedOutcome(id client, const goxvi_mac::KeyOutcome& outcome);
 
+// The client is an ordinary Cocoa text view (e.g. Terminal's Find bar), not a
+// terminal's shell view. false when the client does not tell.
+bool clientIsCocoaTextView(id client);
+
 // `text` is right before the caret (read back from the client).
 bool clientTextBeforeCaretIs(id client, NSString* text, const ClientSelection& selection);
 

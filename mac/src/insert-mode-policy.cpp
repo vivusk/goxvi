@@ -1,11 +1,12 @@
 #include "insert-mode-policy.h"
 
+#include <algorithm>
 #include <array>
 
 namespace goxvi_mac {
 namespace {
 
-// Apps that ignore replacementRange; exact bundle ID match. Default for every
+// Terminals: apps that ignore replacementRange; exact bundle ID match. Default for every
 // other app is Direct (compatibility measurements 2026-11: Telegram native,
 // VSCode incl. the Claude extension webview, Chrome all type correctly).
 constexpr std::array<std::string_view, 2> kMarkedBundles = {
@@ -16,14 +17,23 @@ constexpr std::array<std::string_view, 2> kMarkedBundles = {
     "com.apple.Terminal",
 };
 
+bool isTerminal(std::string_view bundleId) {
+  return std::find(kMarkedBundles.begin(), kMarkedBundles.end(), bundleId) != kMarkedBundles.end();
+}
+
+// Return and keypad Enter as NSEvent.characters reports them.
+bool isReturnCharacter(wchar_t ch) { return ch == L'\r' || ch == L'\x03'; }
+
 }  // namespace
 
 InsertMode chooseInsertMode(std::string_view bundleId, bool selectionReadable) {
-  if (!selectionReadable) return InsertMode::Marked;
-  for (std::string_view marked : kMarkedBundles) {
-    if (bundleId == marked) return InsertMode::Marked;
-  }
-  return InsertMode::Direct;
+  return !selectionReadable || isTerminal(bundleId) ? InsertMode::Marked : InsertMode::Direct;
+}
+
+bool mustSendReturn(std::string_view bundleId, KeyKind kind, const KeyOutcome& outcome,
+                    wchar_t typed, bool hasShift) {
+  return kind == KeyKind::Terminator && outcome.commitText.has_value() && !hasShift &&
+         isReturnCharacter(typed) && isTerminal(bundleId);
 }
 
 }  // namespace goxvi_mac

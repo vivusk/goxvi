@@ -1,5 +1,6 @@
 #import "client-text-editor.h"
 
+#import <AppKit/AppKit.h>
 #import <InputMethodKit/InputMethodKit.h>
 
 #include "wide-nsstring.h"
@@ -47,6 +48,13 @@ void applyMarkedOutcome(id client, const goxvi_mac::KeyOutcome& outcome) {
            selectionRange:NSMakeRange(marked.length, 0)
          replacementRange:noReplacement()];
   }
+}
+
+// NSTextView supports clause segments; Terminal's shell view only declares
+// underline + background color (checked in the Terminal binary, 2026-12-26).
+bool clientIsCocoaTextView(id client) {
+  if (![client respondsToSelector:@selector(validAttributesForMarkedText)]) return false;
+  return [[client validAttributesForMarkedText] containsObject:NSMarkedClauseSegmentAttributeName];
 }
 
 bool clientTextBeforeCaretIs(id client, NSString* text, const ClientSelection& selection) {

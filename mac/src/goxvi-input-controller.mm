@@ -179,7 +179,7 @@ using goxvi_mac::KeyOutcome;
       _tracker.tracking() && sel.length > 0) {
     return false;
   }
-  const KeyOutcome outcome = _session->onKey(kind, ch);
+  KeyOutcome outcome = _session->onKey(kind, ch);
   GOXVI_DLOG("  kind=%d mode=%d eaten=%d commit=%d markedLen=%lu", static_cast<int>(kind),
              static_cast<int>(_mode), outcome.eaten, outcome.commitText.has_value(),
              (unsigned long)outcome.markedText.size());
@@ -195,6 +195,16 @@ using goxvi_mac::KeyOutcome;
     if (firstKeyOfClient && _wordStartUnreadable && isUnchangedFirstLetter(kind, outcome, ch)) {
       InputModeState::instance().handoff.put(ch, event.timestamp);
       return false;
+    }
+    // TB-009: the terminal would swallow this Enter, so the Return goes along
+    // with the word (terminals write inserted text to the shell as is). Must be
+    // ONE insertText: AppKit drops an inserted lone control character.
+    const bool shift = (event.modifierFlags & NSEventModifierFlagShift) != 0;
+    if (goxvi_mac::mustSendReturn(clientBundleId(sender), kind, outcome, ch, shift) &&
+        !clientIsCocoaTextView(sender)) {
+      outcome.commitText->push_back(L'\r');
+      outcome.eaten = true;
+      GOXVI_DLOG("  return sent with the word");
     }
     applyMarkedOutcome(sender, outcome);
     return outcome.eaten;
