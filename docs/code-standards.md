@@ -77,6 +77,8 @@ Cập nhật: 2026-11-29 (thêm CI release)
   nhân bản logic build trong YAML — sửa cách build thì sửa script, CI tự theo.
 - Bí mật (cert .p12, Apple ID, app-specific password) chỉ qua GitHub Secrets; keychain tạm xoá ở
   bước `if: always()`. Không in secret ra log.
+- Bản gốc cert `goxvi-cert.p12` + mật khẩu để nạp GitHub Secrets: `/Volumes/Obsidian/Apple/Goxvi/` trên máy Mac (vault mã hoá
+  `~/Shinra/Obsidian.sparsebundle`, mount trước).
 - Context `runner.*` không dùng được ở `env` cấp job — tính path lúc chạy (`$RUNNER_TEMP`) rồi ghi `$GITHUB_ENV`.
 
 ## Build môi trường (máy dev hiện tại)
